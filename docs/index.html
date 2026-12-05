@@ -3,839 +3,337 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCP Security Checklist</title>
-  <meta name="description" content="A practical, community-maintained security checklist for teams building and deploying Model Context Protocol (MCP) servers and AI agent infrastructure." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>MCP Security Checklist | Helixar</title>
+  <meta name="description" content="An open, vendor-neutral security checklist for teams building and deploying Model Context Protocol (MCP) servers: authorization, input validation, tool exposure, sessions, logging, network and post-quantum readiness." />
+  <link rel="canonical" href="https://checklist.helixar.ai/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Helixar" />
+  <meta property="og:title" content="MCP Security Checklist" />
+  <meta property="og:description" content="An open, vendor-neutral security baseline for MCP servers, updated for the MCP 2026-07-28 authorization spec and post-quantum readiness." />
+  <meta property="og:url" content="https://checklist.helixar.ai/" />
+  <meta property="og:image" content="https://helixar.ai/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#F4F2EE" />
+  <link rel="icon" href="https://helixar.ai/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="icon" href="https://helixar.ai/icon-192.png?v=2" type="image/png" sizes="192x192" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #090b0e;
-      --bg-card: #0f1318;
-      --bg-hover: #141920;
-      --border: #1e2530;
-      --border-light: #252f3d;
-      --teal: #00C2B2;
-      --teal-dim: rgba(0,194,178,0.12);
-      --teal-glow: rgba(0,194,178,0.05);
-      --red: #ff4757;
-      --amber: #ffa502;
-      --text: #c8d4e0;
-      --text-muted: #5a6a7a;
-      --text-bright: #e8f0f8;
-      --mono: 'IBM Plex Mono', monospace;
-      --sans: 'IBM Plex Sans', sans-serif;
+      --navy: #0B1F3A;
+      --indigo: #2E3A8C;
+      --indigo-tint: rgba(46, 58, 140, 0.07);
+      --warm: #F4F2EE;
+      --panel: #FBFAF7;
+      --white: #FFFFFF;
+      --ink: #1A1A1A;
+      --ink-2: #5B6470;
+      --ink-3: #5C6672;
+      --line: #D9D5CC;
+      --line-2: #EEE9E1;
+      --ok: #1F6B41;
+      --warn: #8A5D08;
+      --block: #9A3223;
+      --sans: 'Inter', system-ui, sans-serif;
+      --display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-
-    /* GRID OVERLAY */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0,194,178,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,194,178,0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-      pointer-events: none;
-      z-index: 0;
-    }
+    body { font-family: var(--sans); background: var(--warm); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--indigo); }
+    a:focus-visible, button:focus-visible, input:focus-visible + .check-box { outline: 2px solid var(--indigo); outline-offset: 2px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
 
     /* NAV */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(9,11,14,0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-    }
-
-    .nav-logo {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--teal);
-      letter-spacing: 0.1em;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .nav-logo::before {
-      content: '▸';
-      opacity: 0.6;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.5rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      letter-spacing: 0.06em;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover { color: var(--teal); }
-
-    .nav-github {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--teal);
-      text-decoration: none;
-      border: 1px solid rgba(0,194,178,0.3);
-      padding: 0.3rem 0.75rem;
-      border-radius: 2px;
-      transition: all 0.2s;
-    }
-
-    .nav-github:hover {
-      background: var(--teal-dim);
-    }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(244, 242, 238, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 1rem; }
+    .brand { display: flex; align-items: baseline; gap: 0.6rem; text-decoration: none; color: var(--navy); }
+    .wordmark { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .brand-ai { color: var(--indigo); font-size: 0.62em; position: relative; top: -0.4em; margin-left: 0.03em; font-weight: 600; }
+    .brand-product { font-size: 0.85rem; color: var(--ink-2); border-left: 1px solid var(--line); padding-left: 0.6rem; }
+    .nav-links { display: flex; gap: 1.4rem; list-style: none; align-items: center; }
+    .nav-links a { font-size: 0.85rem; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--indigo); }
+    .nav-links .gh { color: var(--navy); border: 1px solid var(--line); background: var(--white); padding: 0.35rem 0.8rem; border-radius: 6px; }
+    @media (max-width: 760px) { .nav-links li:not(:last-child) { display: none; } .brand-product { display: none; } }
 
     /* HERO */
-    .hero {
-      position: relative;
-      z-index: 1;
-      padding: 6rem 2rem 4rem;
-      max-width: 900px;
-      margin: 0 auto;
-    }
+    header.hero { border-bottom: 1px solid var(--line); padding: 4.5rem 0 3.5rem; background:
+      radial-gradient(ellipse 60% 80% at 85% 0%, rgba(46, 58, 140, 0.08), transparent 70%); }
+    .eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 1rem; }
+    h1 { font-family: var(--display); font-weight: 600; color: var(--navy); font-size: clamp(2.25rem, 5vw, 3.6rem); line-height: 1.06; letter-spacing: -0.02em; max-width: 14ch; }
+    h1 .accent { color: var(--indigo); }
+    .hero-desc { margin-top: 1.25rem; max-width: 62ch; font-size: 1.125rem; color: var(--ink-2); }
+    .hero-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn { display: inline-flex; align-items: center; font-weight: 600; font-size: 0.9rem; padding: 0.7rem 1.2rem; border-radius: 6px; text-decoration: none; border: 1px solid transparent; }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover { background: var(--indigo); }
+    .btn-secondary { background: var(--white); color: var(--navy); border-color: var(--line); }
+    .btn-secondary:hover { border-color: var(--indigo); }
 
-    .hero-tag {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--teal);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 2.75rem; }
+    .stat { background: var(--panel); padding: 1.1rem 1.25rem; }
+    .stat-value { font-family: var(--display); font-weight: 600; font-size: 1.6rem; color: var(--navy); line-height: 1.1; }
+    .stat-label { font-size: 0.8rem; color: var(--ink-3); margin-top: 0.25rem; }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
-    .hero-tag::before {
-      content: '';
-      display: inline-block;
-      width: 24px;
-      height: 1px;
-      background: var(--teal);
-    }
+    /* SECTIONS */
+    main section { padding: 3.5rem 0 0; }
+    h2 { font-family: var(--display); font-weight: 600; color: var(--navy); font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    .lede { color: var(--ink-2); max-width: 66ch; margin-bottom: 1.5rem; }
 
-    h1 {
-      font-family: var(--mono);
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 600;
-      color: var(--text-bright);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin-bottom: 1.5rem;
-    }
+    .whats-new { background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--indigo); border-radius: 8px; padding: 1.25rem 1.5rem; }
+    .whats-new ul { margin: 0.5rem 0 0 1.1rem; color: var(--ink); }
+    .whats-new li { margin: 0.3rem 0; }
+    .whats-new strong { color: var(--navy); }
 
-    h1 span {
-      color: var(--teal);
-    }
-
-    .hero-desc {
-      font-size: 1.05rem;
-      color: var(--text);
-      max-width: 600px;
-      line-height: 1.7;
-      margin-bottom: 2.5rem;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      background: var(--teal);
-      color: #090b0e;
-      text-decoration: none;
-      padding: 0.7rem 1.4rem;
-      border-radius: 2px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      transition: opacity 0.2s;
-    }
-
-    .btn-primary:hover { opacity: 0.85; }
-
-    .btn-secondary {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      border: 1px solid var(--border-light);
-      color: var(--text);
-      text-decoration: none;
-      padding: 0.7rem 1.4rem;
-      border-radius: 2px;
-      letter-spacing: 0.05em;
-      transition: all 0.2s;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--teal);
-      color: var(--teal);
-    }
-
-    /* STATS BAR */
-    .stats-bar {
-      position: relative;
-      z-index: 1;
-      max-width: 900px;
-      margin: 0 auto 4rem;
-      padding: 0 2rem;
-      display: flex;
-      gap: 2px;
-    }
-
-    .stat {
-      flex: 1;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 1rem 1.25rem;
-      border-top: 2px solid var(--teal);
-    }
-
-    .stat-value {
-      font-family: var(--mono);
-      font-size: 1.6rem;
-      font-weight: 600;
-      color: var(--teal);
-      line-height: 1;
-      margin-bottom: 0.25rem;
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    /* MAIN CONTENT */
-    .main {
-      position: relative;
-      z-index: 1;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 0 2rem 6rem;
-    }
-
-    /* TOP 10 */
-    .section-label {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--teal);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .section-label::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    h2 {
-      font-family: var(--mono);
-      font-size: 1.3rem;
-      color: var(--text-bright);
-      margin-bottom: 1.5rem;
-      font-weight: 500;
-    }
-
-    .top10-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 4rem;
-    }
-
-    @media (max-width: 600px) {
-      .top10-grid { grid-template-columns: 1fr; }
-    }
-
-    .top10-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 0.85rem 1rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      transition: border-color 0.2s;
-    }
-
-    .top10-item:hover {
-      border-color: var(--border-light);
-    }
-
-    .top10-num {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      color: var(--teal);
-      opacity: 0.6;
-      min-width: 20px;
-      padding-top: 2px;
-    }
-
-    .top10-text {
-      font-size: 0.82rem;
-      color: var(--text);
-      line-height: 1.4;
-    }
-
-    /* CATEGORIES */
-    .categories { display: flex; flex-direction: column; gap: 12px; }
-
-    .category-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .category-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem 1.25rem;
-      cursor: pointer;
-      transition: background 0.15s;
-      user-select: none;
-    }
-
-    .category-header:hover {
-      background: var(--bg-hover);
-    }
-
-    .category-header-left {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .category-icon {
-      font-size: 1rem;
-      width: 32px;
-      text-align: center;
-    }
-
-    .category-name {
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      color: var(--text-bright);
-      font-weight: 500;
-    }
-
-    .category-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .risk-badge {
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      padding: 0.2rem 0.5rem;
-      border-radius: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-    }
-
-    .risk-critical {
-      background: rgba(255,71,87,0.12);
-      color: var(--red);
-      border: 1px solid rgba(255,71,87,0.25);
-    }
-
-    .risk-high {
-      background: rgba(255,165,2,0.1);
-      color: var(--amber);
-      border: 1px solid rgba(255,165,2,0.2);
-    }
-
-    .item-count {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      color: var(--text-muted);
-    }
-
-    .chevron {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      transition: transform 0.2s;
-    }
-
-    .category-card.open .chevron {
-      transform: rotate(90deg);
-    }
-
-    .category-body {
-      display: none;
-      border-top: 1px solid var(--border);
-    }
-
-    .category-card.open .category-body {
-      display: block;
-    }
-
-    .checklist-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.7rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.12s;
-    }
-
-    .checklist-item:last-child {
-      border-bottom: none;
-    }
-
-    .checklist-item:hover {
-      background: var(--teal-glow);
-    }
-
-    .check-box {
-      width: 14px;
-      height: 14px;
-      border: 1px solid var(--border-light);
-      border-radius: 2px;
-      flex-shrink: 0;
-      margin-top: 3px;
-      cursor: pointer;
-      transition: all 0.15s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.55rem;
-      color: transparent;
-    }
-
-    .checklist-item.checked .check-box {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #090b0e;
-    }
-
-    .checklist-item.checked .item-control {
-      color: var(--text-muted);
-      text-decoration: line-through;
-      text-decoration-color: var(--text-muted);
-    }
-
-    .item-control {
-      font-size: 0.82rem;
-      color: var(--text);
-      line-height: 1.45;
-      flex: 1;
-    }
-
-    .item-rationale {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 0.2rem;
-      line-height: 1.4;
-    }
-
-    .item-id {
-      font-family: var(--mono);
-      font-size: 0.6rem;
-      color: var(--text-muted);
-      opacity: 0.5;
-      margin-top: 0.25rem;
-    }
+    .top10 { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; counter-reset: top; }
+    @media (max-width: 760px) { .top10 { grid-template-columns: 1fr; } }
+    .top10 li { counter-increment: top; display: flex; gap: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; font-size: 0.95rem; }
+    .top10 li::before { content: counter(top, decimal-leading-zero); font-family: var(--mono); font-size: 0.8rem; color: var(--indigo); font-weight: 500; padding-top: 0.15rem; }
 
     /* PROGRESS */
-    .progress-bar-wrap {
-      margin-bottom: 3rem;
-    }
+    .progress { margin-top: 3.5rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; }
+    .progress-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.85rem; color: var(--ink-2); margin-bottom: 0.6rem; }
+    .progress-row strong { color: var(--navy); }
+    .bar { height: 6px; background: var(--line-2); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0; background: var(--indigo); transition: width 0.25s ease-out; }
+    .reset { font: inherit; font-size: 0.8rem; background: none; border: 1px solid var(--line); color: var(--ink-2); border-radius: 6px; padding: 0.3rem 0.7rem; cursor: pointer; }
+    .reset:hover { border-color: var(--block); color: var(--block); }
 
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 0.5rem;
-    }
+    /* CATEGORIES */
+    .categories { display: flex; flex-direction: column; gap: 0.75rem; }
+    .category { background: var(--white); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .category-header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+    .category-header:hover { background: var(--panel); }
+    .category-title { display: flex; align-items: baseline; gap: 0.75rem; }
+    .category-num { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-3); }
+    .category-name { font-weight: 600; color: var(--navy); font-size: 1.02rem; }
+    .category-meta { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; color: var(--ink-3); white-space: nowrap; }
+    .risk { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid; }
+    .risk-critical { color: var(--block); border-color: rgba(154, 50, 35, 0.3); background: rgba(154, 50, 35, 0.06); }
+    .risk-high { color: var(--warn); border-color: rgba(138, 93, 8, 0.3); background: rgba(138, 93, 8, 0.06); }
+    .risk-medium { color: var(--indigo); border-color: rgba(46, 58, 140, 0.3); background: var(--indigo-tint); }
+    .chevron { transition: transform 0.2s; color: var(--ink-3); }
+    .category[data-open="true"] .chevron { transform: rotate(90deg); }
+    .category-body { display: none; border-top: 1px solid var(--line-2); }
+    .category[data-open="true"] .category-body { display: block; }
+    .item { display: flex; gap: 0.9rem; padding: 0.95rem 1.25rem; border-bottom: 1px solid var(--line-2); cursor: pointer; }
+    .item:last-child { border-bottom: 0; }
+    .item:hover { background: var(--panel); }
+    .item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .check-box { flex-shrink: 0; width: 20px; height: 20px; margin-top: 0.15rem; border: 1.5px solid var(--line); border-radius: 5px; background: var(--white); display: grid; place-items: center; transition: all 0.15s; }
+    .item input:checked + .check-box { background: var(--ok); border-color: var(--ok); }
+    .item input:checked + .check-box::after { content: ''; width: 5px; height: 10px; border: solid var(--white); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+    .item-control { font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+    .item input:checked ~ div .item-control { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--line); }
+    .item-rationale { font-size: 0.875rem; color: var(--ink-2); margin-top: 0.2rem; }
+    .item-id { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-3); margin-top: 0.35rem; }
+    .new-tag { font-family: var(--sans); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--indigo); background: var(--indigo-tint); border-radius: 4px; padding: 0.1rem 0.35rem; margin-left: 0.4rem; }
 
-    .progress-label {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      letter-spacing: 0.06em;
-    }
+    /* TOOLING */
+    .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 760px) { .tools { grid-template-columns: 1fr; } }
+    .tool { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .tool-meta { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+    .tool h3 { font-family: var(--display); font-weight: 600; color: var(--navy); font-size: 1.2rem; }
+    .tool p { font-size: 0.9rem; color: var(--ink-2); flex: 1; }
+    .tool a { font-weight: 600; font-size: 0.875rem; text-decoration: none; }
+    .tool a:hover { text-decoration: underline; }
+    .note { font-size: 0.85rem; color: var(--ink-3); margin-top: 1rem; }
 
-    .progress-count {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--teal);
-    }
-
-    .progress-bar {
-      height: 3px;
-      background: var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--teal);
-      border-radius: 2px;
-      transition: width 0.3s ease;
-      width: 0%;
-    }
-
-    /* FOOTER */
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      padding: 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: gap;
-    }
-
-    .footer-left {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .footer-left a {
-      color: var(--teal);
-      text-decoration: none;
-    }
-
-    .footer-right {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    .footer-right a {
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .footer-right a:hover { color: var(--teal); }
-
-    /* RESET BUTTON */
-    .reset-btn {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.4rem 0.75rem;
-      cursor: pointer;
-      border-radius: 2px;
-      transition: all 0.2s;
-    }
-
-    .reset-btn:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
+    footer { margin-top: 4.5rem; border-top: 1px solid var(--line); background: var(--panel); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.75rem 1.5rem; font-size: 0.85rem; color: var(--ink-2); }
+    footer a { color: var(--navy); text-decoration: none; font-weight: 500; }
+    footer a:hover { color: var(--indigo); }
+    footer .links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
 
-<nav>
-  <a class="nav-logo" href="#">MCP Security Checklist</a>
-  <ul class="nav-links">
-    <li><a href="#checklist">Checklist</a></li>
-    <li><a href="https://github.com/helixar-ai/mcp-security-checklist/blob/main/checklist.json">JSON</a></li>
-    <li><a href="https://github.com/helixar-ai/mcp-security-checklist/blob/main/checklist.yaml">YAML</a></li>
-    <li><a href="https://github.com/helixar-ai/mcp-security-checklist/blob/main/CONTRIBUTING.md">Contribute</a></li>
-  </ul>
-  <a class="nav-github" href="https://github.com/helixar-ai/mcp-security-checklist" target="_blank">★ Star on GitHub</a>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="https://helixar.ai/">
+      <span class="wordmark">Helixar<span class="brand-ai">ai</span></span>
+      <span class="brand-product">MCP Security Checklist</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#checklist">Checklist</a></li>
+      <li><a href="#tooling">Tooling</a></li>
+      <li><a href="checklist.json">JSON</a></li>
+      <li><a href="https://github.com/Helixar-AI/mcp-security-checklist/blob/main/checklist.yaml">YAML</a></li>
+      <li><a class="gh" href="https://github.com/Helixar-AI/mcp-security-checklist">GitHub</a></li>
+    </ul>
+  </div>
 </nav>
 
 <header class="hero">
-  <div class="hero-tag">Community Security Resource</div>
-  <h1>MCP Security<br><span>Checklist</span></h1>
-  <p class="hero-desc">
-    A practical, community-maintained security baseline for teams building and deploying
-    Model Context Protocol servers and AI agent infrastructure.
-    Vendor-neutral. Free to use. Open to contributions.
-  </p>
-  <div class="hero-actions">
-    <a href="#checklist" class="btn-primary">Start Checklist</a>
-    <a href="https://github.com/helixar-ai/mcp-security-checklist" class="btn-secondary" target="_blank">View on GitHub</a>
+  <div class="wrap">
+    <p class="eyebrow">Open source · MIT · <span id="version">v1.1.0</span></p>
+    <h1>MCP Security <span class="accent">Checklist</span></h1>
+    <p class="hero-desc">
+      A practical security baseline for teams building and deploying Model Context Protocol servers
+      and AI agent infrastructure. Vendor-neutral, free to use and open to contributions.
+    </p>
+    <div class="hero-actions">
+      <a href="#checklist" class="btn btn-primary">Start the checklist</a>
+      <a href="https://github.com/Helixar-AI/mcp-security-checklist" class="btn btn-secondary">View on GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value" id="stat-domains">7</div><div class="stat-label">Security domains</div></div>
+      <div class="stat"><div class="stat-value" id="stat-controls">52</div><div class="stat-label">Controls</div></div>
+      <div class="stat"><div class="stat-value" id="stat-spec">2026-07-28</div><div class="stat-label">MCP spec revision</div></div>
+      <div class="stat"><div class="stat-value" id="stat-updated">6 Dec 2026</div><div class="stat-label">Last updated</div></div>
+    </div>
   </div>
 </header>
 
-<div class="stats-bar">
-  <div class="stat">
-    <div class="stat-value">6</div>
-    <div class="stat-label">Security Domains</div>
-  </div>
-  <div class="stat">
-    <div class="stat-value" id="total-count">40</div>
-    <div class="stat-label">Total Controls</div>
-  </div>
-  <div class="stat">
-    <div class="stat-value">2</div>
-    <div class="stat-label">Critical Categories</div>
-  </div>
-  <div class="stat">
-    <div class="stat-value">3</div>
-    <div class="stat-label">Audience Tiers</div>
-  </div>
-</div>
+<main>
+  <div class="wrap">
 
-<main class="main" id="checklist">
+    <section aria-labelledby="new-heading">
+      <h2 id="new-heading">What’s new in 1.1.0</h2>
+      <div class="whats-new">
+        <ul>
+          <li><strong>Authorization refreshed for MCP spec 2026-07-28:</strong> protected resource metadata (RFC 9728), audience validation, no token passthrough, the RFC 8707 resource parameter, PKCE with S256, Client ID Metadata Documents (Dynamic Client Registration is now deprecated), scope challenges and issuer checks.</li>
+          <li><strong>New domain, Post-Quantum Readiness:</strong> cryptographic inventory, hybrid ML-KEM key exchange, token-signing algorithms, keys in config files, release artifacts and migration dates.</li>
+          <li><strong>TLS 1.3 by default</strong> in the network domain, and a revised Top 10.</li>
+        </ul>
+      </div>
+    </section>
 
-  <!-- TOP 10 -->
-  <div class="section-label">Quick Start</div>
-  <h2>Top 10 Controls</h2>
-  <div class="top10-grid">
-    <div class="top10-item"><span class="top10-num">01</span><span class="top10-text">Never expose MCP over the public internet without mTLS or equivalent.</span></div>
-    <div class="top10-item"><span class="top10-num">02</span><span class="top10-text">Scope every tool to the minimum necessary permissions.</span></div>
-    <div class="top10-item"><span class="top10-num">03</span><span class="top10-text">Validate and sanitize all inputs before they reach tool execution.</span></div>
-    <div class="top10-item"><span class="top10-num">04</span><span class="top10-text">Log every tool invocation with the originating session context.</span></div>
-    <div class="top10-item"><span class="top10-num">05</span><span class="top10-text">Set rate limits on both the MCP server and any downstream APIs it calls.</span></div>
-    <div class="top10-item"><span class="top10-num">06</span><span class="top10-text">Treat agent sessions as untrusted by default — validate intent, not just tokens.</span></div>
-    <div class="top10-item"><span class="top10-num">07</span><span class="top10-text">Separate read and write tools; require explicit approval for write ops in sensitive contexts.</span></div>
-    <div class="top10-item"><span class="top10-num">08</span><span class="top10-text">Rotate credentials used by MCP servers on a defined schedule.</span></div>
-    <div class="top10-item"><span class="top10-num">09</span><span class="top10-text">Monitor for behavioral anomalies: unusual tool chains, high-frequency calls, off-hours access.</span></div>
-    <div class="top10-item"><span class="top10-num">10</span><span class="top10-text">Conduct a tool inventory review before every production deployment.</span></div>
+    <section aria-labelledby="top10-heading">
+      <h2 id="top10-heading">Top 10 controls</h2>
+      <p class="lede">If you do nothing else, cover these.</p>
+      <ol class="top10" id="top10"></ol>
+    </section>
+
+    <section id="checklist" aria-labelledby="checklist-heading">
+      <h2 id="checklist-heading">Full checklist</h2>
+      <p class="lede">Tick controls as you go. Progress is saved in this browser only.</p>
+      <div class="progress" aria-live="polite">
+        <div class="progress-row">
+          <span><strong id="progress-text">0 of 0</strong> controls in place</span>
+          <button class="reset" type="button" id="reset">Reset progress</button>
+        </div>
+        <div class="bar"><div class="bar-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="categories" id="categories" style="margin-top: 1rem;"></div>
+    </section>
+
+    <section id="tooling" aria-labelledby="tooling-heading">
+      <h2 id="tooling-heading">Tooling</h2>
+      <p class="lede">The checklist is vendor-neutral. These open-source tools come from the checklist’s maintainers and check a subset of its controls automatically.</p>
+      <div class="tools" id="tools"></div>
+      <p class="note">An automated scan covers part of the checklist. A clean result is not proof that a deployment is secure.</p>
+    </section>
+
   </div>
-
-  <!-- PROGRESS -->
-  <div class="progress-bar-wrap">
-    <div class="progress-header">
-      <span class="progress-label">YOUR PROGRESS</span>
-      <span class="progress-count" id="progress-text">0 / 0 completed</span>
-    </div>
-    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-  </div>
-
-  <!-- CATEGORIES -->
-  <div class="section-label">Full Checklist</div>
-  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
-    <h2 style="margin:0">Security Controls</h2>
-    <button class="reset-btn" onclick="resetAll()">Reset Progress</button>
-  </div>
-
-  <div class="categories" id="categories-container">
-    <!-- Populated by JS -->
-  </div>
-
 </main>
 
 <footer>
-  <div class="footer-left">
-    Maintained by <a href="https://helixar.ai" target="_blank">Helixar</a> security research &nbsp;·&nbsp;
-    <a href="https://github.com/helixar-ai/mcp-security-checklist" target="_blank">GitHub</a> &nbsp;·&nbsp;
-    MIT License
-  </div>
-  <div class="footer-right">
-    <a href="https://github.com/helixar-ai/mcp-security-checklist/blob/main/CONTRIBUTING.md" target="_blank">Contribute</a>
-    <a href="https://helixar.ai" target="_blank">helixar.ai</a>
+  <div class="wrap">
+    <div>Maintained by <a href="https://helixar.ai/">Helixar</a> · MIT License</div>
+    <div class="links">
+      <a href="https://github.com/Helixar-AI/mcp-security-checklist/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/Helixar-AI/mcp-security-checklist/issues">Report an issue</a>
+      <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">MCP authorization spec</a>
+      <a href="https://helixar.ai/">helixar.ai</a>
+    </div>
   </div>
 </footer>
 
+<script src="checklist.js"></script>
 <script>
-const CATEGORIES = [
-  {
-    id: "auth", icon: "🔑", name: "Authentication & Authorization",
-    risk: "critical", riskLabel: "Critical",
-    items: [
-      { id: "auth-001", control: "Require authentication on all MCP endpoints", rationale: "Unauthenticated tool invocation allows any caller to execute tools." },
-      { id: "auth-002", control: "Use short-lived tokens for agent sessions", rationale: "Long-lived static keys increase exposure window on compromise." },
-      { id: "auth-003", control: "Implement mTLS for server-to-server MCP communication", rationale: "Mutual TLS ensures both parties are authenticated in transit." },
-      { id: "auth-004", control: "Do not embed credentials in agent prompts or tool descriptions", rationale: "Agents can leak credentials in responses or logs." },
-      { id: "auth-005", control: "Use a secrets manager for MCP server credentials", rationale: "Environment variables are frequently exposed in logs or config dumps." },
-      { id: "auth-006", control: "Apply least-privilege scoping to every tool", rationale: "Overprivileged tools expand blast radius on compromise." },
-      { id: "auth-007", control: "Separate read-only and write/execute tools", rationale: "Require explicit elevated authorization for destructive operations." },
-      { id: "auth-008", control: "Enforce per-agent identity on tool invocations", rationale: "Shared credentials prevent individual agent traceability." },
-      { id: "auth-009", control: "Validate tool-level authorization, not just server-level auth", rationale: "Gateway-only checks can be bypassed via direct MCP calls." },
-      { id: "auth-010", control: "Restrict which tools are visible to which agents", rationale: "Tool discovery itself is an attack surface." },
-    ]
-  },
-  {
-    id: "input-validation", icon: "🧹", name: "Input Validation & Prompt Injection",
-    risk: "critical", riskLabel: "Critical",
-    items: [
-      { id: "input-001", control: "Validate structure and type of all tool inputs before execution", rationale: "Unvalidated inputs can cause unexpected behavior or injection." },
-      { id: "input-002", control: "Define and enforce input schemas for every tool", rationale: "Schema enforcement rejects malformed and adversarial inputs early." },
-      { id: "input-003", control: "Set maximum length limits on all string inputs", rationale: "Unbounded inputs can cause resource exhaustion." },
-      { id: "input-004", control: "Separate data from instructions at the tool layer", rationale: "Mixing data and instructions enables prompt injection via retrieved content." },
-      { id: "input-005", control: "Validate output of tool results before passing back to model", rationale: "Tool responses can contain adversarial instructions targeting further agent calls." },
-      { id: "input-006", control: "Require explicit confirmation for irreversible actions", rationale: "Reduces impact of successful prompt injection or misconfiguration." },
-    ]
-  },
-  {
-    id: "tool-exposure", icon: "🧰", name: "Tool & Resource Exposure",
-    risk: "high", riskLabel: "High",
-    items: [
-      { id: "tool-001", control: "Maintain a formal inventory of all exposed tools", rationale: "You cannot secure what you haven't catalogued." },
-      { id: "tool-002", control: "Review tool inventory before every deployment", rationale: "Development tools frequently carry over-permissive access into production." },
-      { id: "tool-003", control: "Expose only tools an agent needs for its current task", rationale: "Minimal tool surface limits blast radius of compromised sessions." },
-      { id: "tool-004", control: "Use separate MCP instances for different agent roles", rationale: "Mixing admin and read-only tools enables privilege escalation." },
-      { id: "tool-005", control: "Apply egress filtering on all external API calls from MCP tools", rationale: "Unfiltered egress enables data exfiltration via tool-initiated calls." },
-    ]
-  },
-  {
-    id: "api-session", icon: "🔌", name: "API Session Security",
-    risk: "high", riskLabel: "High",
-    items: [
-      { id: "session-001", control: "Assign a unique session ID to every agent interaction", rationale: "Session IDs are required to trace multi-step tool chains." },
-      { id: "session-002", control: "Enforce session timeouts", rationale: "Indefinite sessions increase the window for token abuse." },
-      { id: "session-003", control: "Apply rate limits per session and per tool", rationale: "Server-level rate limiting alone is insufficient for agentic workloads." },
-      { id: "session-004", control: "Alert on sustained high-frequency tool calls from a single session", rationale: "Indicates runaway loops, abuse, or compromised agents." },
-      { id: "session-005", control: "Log full request context for every tool call", rationale: "Incomplete logs prevent incident reconstruction." },
-    ]
-  },
-  {
-    id: "monitoring", icon: "📡", name: "Monitoring & Observability",
-    risk: "high", riskLabel: "High",
-    items: [
-      { id: "mon-001", control: "Log every tool invocation with session ID, agent identity, tool name, and timestamp", rationale: "Minimum required data for incident response." },
-      { id: "mon-002", control: "Log tool chain sequences within sessions", rationale: "Unusual chains are a primary detection signal for agentic threats." },
-      { id: "mon-003", control: "Centralize MCP logs into SIEM or log aggregation platform", rationale: "Siloed logs are inaccessible during a server compromise." },
-      { id: "mon-004", control: "Retain logs for a minimum of 90 days", rationale: "Agentic attack chains can take time to fully manifest." },
-      { id: "mon-005", control: "Build a behavioral baseline before relying on anomaly alerts", rationale: "Without a baseline, anomaly detection generates excessive false positives." },
-    ]
-  },
-  {
-    id: "network", icon: "🌐", name: "Network & Infrastructure",
-    risk: "high", riskLabel: "High",
-    items: [
-      { id: "net-001", control: "Do not expose MCP servers directly to the public internet", rationale: "Public exposure dramatically increases attack surface." },
-      { id: "net-002", control: "Place MCP servers behind a gateway or reverse proxy", rationale: "Centralizes TLS termination, auth enforcement, and rate limiting." },
-      { id: "net-003", control: "Apply egress filtering to MCP servers", rationale: "Prevents arbitrary outbound connections and exfiltration." },
-      { id: "net-004", control: "Run MCP server processes as a non-root, dedicated service account", rationale: "Limits blast radius of OS-level compromise." },
-      { id: "net-005", control: "Keep MCP server dependencies up to date", rationale: "Supply chain vulnerabilities in libraries are a real and exploited risk." },
-    ]
-  },
-];
-
-// STATE
-const state = {};
-CATEGORIES.forEach(cat => cat.items.forEach(item => {
-  state[item.id] = false;
-}));
-
-function totalItems() {
-  return Object.keys(state).length;
-}
-
-function checkedCount() {
-  return Object.values(state).filter(Boolean).length;
-}
-
-function updateProgress() {
-  const total = totalItems();
-  const done = checkedCount();
-  const pct = total > 0 ? (done / total * 100) : 0;
-  document.getElementById('progress-text').textContent = `${done} / ${total} completed`;
-  document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('total-count').textContent = total;
-}
-
-function toggleItem(id) {
-  state[id] = !state[id];
-  const row = document.querySelector(`[data-item-id="${id}"]`);
-  if (state[id]) {
-    row.classList.add('checked');
-    row.querySelector('.check-box').textContent = '✓';
-  } else {
-    row.classList.remove('checked');
-    row.querySelector('.check-box').textContent = '';
+(function () {
+  const data = window.MCP_CHECKLIST
+  const NEW_IN = /^(auth-01[1-8]|net-006|pq-\d+)$/
+  const STORE = 'mcp-checklist-progress'
+  const saved = new Set(JSON.parse(localStorage.getItem(STORE) || '[]'))
+  const el = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag)
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v
+      else node.setAttribute(k, v)
+    }
+    for (const c of children) node.append(c)
+    return node
   }
-  updateProgress();
-}
 
-function resetAll() {
-  Object.keys(state).forEach(id => state[id] = false);
-  document.querySelectorAll('.checklist-item').forEach(el => {
-    el.classList.remove('checked');
-    el.querySelector('.check-box').textContent = '';
-  });
-  updateProgress();
-}
+  const meta = data.metadata
+  const total = data.categories.reduce((n, c) => n + c.items.length, 0)
+  document.getElementById('version').textContent = 'v' + meta.version
+  document.getElementById('stat-domains').textContent = data.categories.length
+  document.getElementById('stat-controls').textContent = total
+  document.getElementById('stat-spec').textContent = meta.mcp_spec_revision
+  document.getElementById('stat-updated').textContent = new Date(meta.last_updated + 'T00:00:00Z')
+    .toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-function toggleCategory(id) {
-  const card = document.getElementById('cat-' + id);
-  card.classList.toggle('open');
-}
+  const top10 = document.getElementById('top10')
+  data.quick_start.forEach(text => top10.append(el('li', {}, text)))
 
-function renderCategories() {
-  const container = document.getElementById('categories-container');
-  container.innerHTML = CATEGORIES.map(cat => `
-    <div class="category-card" id="cat-${cat.id}">
-      <div class="category-header" onclick="toggleCategory('${cat.id}')">
-        <div class="category-header-left">
-          <span class="category-icon">${cat.icon}</span>
-          <span class="category-name">${cat.name}</span>
-        </div>
-        <div class="category-meta">
-          <span class="risk-badge risk-${cat.risk}">${cat.riskLabel}</span>
-          <span class="item-count">${cat.items.length} controls</span>
-          <span class="chevron">▸</span>
-        </div>
-      </div>
-      <div class="category-body">
-        ${cat.items.map(item => `
-          <div class="checklist-item" data-item-id="${item.id}" onclick="toggleItem('${item.id}')">
-            <div class="check-box"></div>
-            <div>
-              <div class="item-control">${item.control}</div>
-              <div class="item-rationale">${item.rationale}</div>
-              <div class="item-id">${item.id}</div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
-}
+  const riskLabel = { critical: 'Critical', high: 'High', medium: 'Medium' }
+  const container = document.getElementById('categories')
+  data.categories.forEach((cat, index) => {
+    const bodyId = 'body-' + cat.id
+    const header = el('button', { class: 'category-header', type: 'button', 'aria-expanded': 'false', 'aria-controls': bodyId },
+      el('span', { class: 'category-title' },
+        el('span', { class: 'category-num' }, String(index + 1).padStart(2, '0')),
+        el('span', { class: 'category-name' }, cat.name)),
+      el('span', { class: 'category-meta' },
+        el('span', { class: 'risk risk-' + cat.risk_level }, riskLabel[cat.risk_level] || cat.risk_level),
+        el('span', {}, cat.items.length + ' controls'),
+        el('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')))
+    const body = el('div', { class: 'category-body', id: bodyId })
+    cat.items.forEach(item => {
+      const input = el('input', { type: 'checkbox', id: 'c-' + item.id })
+      input.checked = saved.has(item.id)
+      input.addEventListener('change', () => {
+        input.checked ? saved.add(item.id) : saved.delete(item.id)
+        localStorage.setItem(STORE, JSON.stringify([...saved]))
+        updateProgress()
+      })
+      const id = el('div', { class: 'item-id' }, item.id)
+      if (NEW_IN.test(item.id)) id.append(el('span', { class: 'new-tag' }, 'New'))
+      body.append(el('label', { class: 'item', for: 'c-' + item.id }, input, el('span', { class: 'check-box', 'aria-hidden': 'true' }),
+        el('div', {}, el('div', { class: 'item-control' }, item.control), el('div', { class: 'item-rationale' }, item.rationale), id)))
+    })
+    const card = el('div', { class: 'category', id: 'cat-' + cat.id, 'data-open': 'false' }, header, body)
+    header.addEventListener('click', () => {
+      const open = card.dataset.open !== 'true'
+      card.dataset.open = String(open)
+      header.setAttribute('aria-expanded', String(open))
+    })
+    if (index < 2) header.click()
+    container.append(card)
+  })
 
-renderCategories();
-updateProgress();
+  const tools = document.getElementById('tools')
+  data.tooling.forEach(tool => {
+    tools.append(el('article', { class: 'tool' },
+      el('div', { class: 'tool-meta' }, 'Open source · ' + tool.license),
+      el('h3', {}, tool.name),
+      el('p', {}, tool.description),
+      el('a', { href: tool.url }, 'View on GitHub ›')))
+  })
 
-// Open first two by default
-document.getElementById('cat-auth').classList.add('open');
-document.getElementById('cat-input-validation').classList.add('open');
+  function updateProgress () {
+    const done = data.categories.reduce((n, c) => n + c.items.filter(i => saved.has(i.id)).length, 0)
+    document.getElementById('progress-text').textContent = done + ' of ' + total
+    document.getElementById('progress-fill').style.width = (total ? done / total * 100 : 0) + '%'
+  }
+  document.getElementById('reset').addEventListener('click', () => {
+    saved.clear()
+    localStorage.removeItem(STORE)
+    document.querySelectorAll('.item input').forEach(i => { i.checked = false })
+    updateProgress()
+  })
+  updateProgress()
+})()
 </script>
-
 </body>
 </html>

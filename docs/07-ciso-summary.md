@@ -1,4 +1,4 @@
-# 📊 CISO Summary: MCP Security Risk Overview
+# CISO Summary: MCP Security Risk Overview
 
 **Audience:** CISOs, security leadership, and technical risk owners
 **Format:** Non-technical risk summary with executive context
@@ -7,7 +7,7 @@
 
 ## What Is MCP and Why Does It Matter to Security?
 
-**Model Context Protocol (MCP)** is an open standard that allows AI agents to interact with external tools and services — file systems, APIs, databases, code execution environments, and more.
+**Model Context Protocol (MCP)** is an open standard that allows AI agents to interact with external tools and services: file systems, APIs, databases, code execution environments, and more.
 
 As organizations adopt AI agents for automation, coding assistance, customer support, and internal workflows, MCP is becoming a common integration layer. **Each MCP deployment is a new privileged execution surface** that requires security review.
 
@@ -35,6 +35,7 @@ This creates a new category of risk: **autonomous, high-velocity access to privi
 | Insufficient logging (no visibility into what agents are doing) | High | Medium |
 | Session abuse (compromised tokens used by unauthorized callers) | Medium | High |
 | Exfiltration via agent-initiated outbound calls | Low–Medium | Critical |
+| Quantum-vulnerable cryptography (traffic recorded today decrypted later; NIST deprecates these algorithms after 2030) | Long-term | High |
 
 ---
 
@@ -45,13 +46,14 @@ This creates a new category of risk: **autonomous, high-velocity access to privi
 3. **Are we logging every tool invocation with enough context to reconstruct what happened?**
 4. **How would we detect if an agent was behaving abnormally?**
 5. **Have our MCP servers been reviewed against a security baseline before deployment?**
+6. **Do we have an inventory of the cryptography our MCP deployments and releases use, and a date for migrating it?**
 
 ---
 
 ## Recommended Immediate Actions
 
 - **Require a tool inventory review** before any MCP server goes to production.
-- **Ensure all MCP traffic is authenticated and logged** — no unauthenticated sessions.
+- **Ensure all MCP traffic is authenticated and logged**: no unauthenticated sessions.
 - **Add MCP server activity to your existing SIEM or log aggregation pipeline.**
 - **Ask your security team to review the [full checklist](../README.md)** against your current deployment.
 
@@ -59,12 +61,12 @@ This creates a new category of risk: **autonomous, high-velocity access to privi
 
 ## Further Reading
 
-- [OWASP LLM Top 10](https://owasp.org/www-project-top-10-for-large-language-model-applications/) — industry-standard risk framework for LLM applications
-- [MCP Specification](https://modelcontextprotocol.io/) — the protocol standard
-- [This full checklist](../README.md) — detailed technical controls by category
+- [OWASP LLM Top 10](https://owasp.org/www-project-top-10-for-large-language-model-applications/): industry-standard risk framework for LLM applications
+- [MCP Specification](https://modelcontextprotocol.io/): the protocol standard
+- [This full checklist](../README.md): detailed technical controls by category
 
 ---
 
-*Maintained by the [Helixar](https://helixar.ai) security research team.*
+*Maintained by [Helixar](https://helixar.ai).*
 
-*[← Network](06-network.md) | [Back to README](../README.md)*
+*[← Network](06-network.md) | [Back to README](../README.md) | [Next: Post-Quantum Readiness →](08-post-quantum.md)*
