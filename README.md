@@ -3,7 +3,7 @@
 > A practical, community-maintained security checklist for teams building and deploying **Model Context Protocol (MCP)** servers and AI agent infrastructure.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E3A8C.svg)](LICENSE)
-[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-0B1F3A.svg)](#changelog)
+[![Version 1.1.1](https://img.shields.io/badge/version-1.1.1-0B1F3A.svg)](#changelog)
 [![MCP spec 2026-07-28](https://img.shields.io/badge/MCP%20spec-2026--07--28-0B1F3A.svg)](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 [![Maintained by Helixar](https://img.shields.io/badge/maintained%20by-Helixar-2E3A8C)](https://helixar.ai)
 
@@ -42,7 +42,7 @@ Seven domains, 52 controls.
 
 If you do nothing else, cover these:
 
-1. **Do not expose an MCP server to the public internet without authentication: OAuth as the MCP authorization spec defines it, or mTLS between servers.**
+1. **Protect every remotely reachable MCP server with HTTPS, caller authentication and tool-level authorization (OAuth, as the MCP authorization spec defines it).** Add mTLS where you need mutual certificate identity; it does not replace authorization.
 2. **Accept only access tokens issued for this MCP server, and never pass them through to upstream APIs.**
 3. **Scope every tool to the minimum necessary permissions.**
 4. **Validate and sanitize all inputs before they reach tool execution.**
@@ -109,6 +109,10 @@ This checklist **does not** cover:
 ---
 
 ## Changelog
+
+### 1.1.1 (6 December 2026)
+
+- **mTLS:** `auth-003`, the network page and Top 10 #1 now treat mTLS as an optional control for mutual certificate identity. It is not an MCP protocol requirement and does not replace per-request authorization. Proposed in #4 by @kantorcodes.
 
 ### 1.1.0 (6 December 2026)
 

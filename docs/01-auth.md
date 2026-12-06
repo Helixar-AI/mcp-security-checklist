@@ -17,7 +17,7 @@ MCP servers execute tools on behalf of AI agents. Without strong authentication 
 
 - [ ] **Require authentication on all MCP endpoints**: no unauthenticated tool invocation, ever.
 - [ ] **Use short-lived tokens**: API keys and session tokens should expire. Long-lived static keys are a liability.
-- [ ] **Implement mTLS for server-to-server MCP communication**: especially in internal or on-prem deployments.
+- [ ] **Use mTLS for server-to-server MCP links when mutual certificate identity is required**: it adds transport-level identity checks, but it is not an MCP protocol requirement and does not replace endpoint authorization.
 - [ ] **Do not embed credentials in agent prompts or tool descriptions**: agents can leak these in responses.
 - [ ] **Rotate credentials on a defined schedule**: and immediately on any suspected compromise.
 - [ ] **Use a secrets manager** (e.g., Vault, AWS Secrets Manager) rather than environment variables for MCP server credentials.

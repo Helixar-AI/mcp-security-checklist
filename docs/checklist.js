@@ -2,7 +2,7 @@
 window.MCP_CHECKLIST = {
   "metadata": {
     "name": "MCP Security Checklist",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "maintained_by": "Helixar",
     "url": "https://checklist.helixar.ai/",
     "repository": "https://github.com/Helixar-AI/mcp-security-checklist",
@@ -40,8 +40,8 @@ window.MCP_CHECKLIST = {
         },
         {
           "id": "auth-003",
-          "control": "Implement mTLS for server-to-server MCP communication",
-          "rationale": "Mutual TLS ensures both parties are authenticated in transit.",
+          "control": "Use mTLS for server-to-server MCP links when mutual certificate identity is required",
+          "rationale": "mTLS authenticates both TLS peers, but it is an added control, not an MCP protocol requirement, and it does not replace per-request authorization on protected HTTP MCP endpoints.",
           "tags": [
             "authentication",
             "tls",
@@ -575,7 +575,7 @@ window.MCP_CHECKLIST = {
     }
   ],
   "quick_start": [
-    "Do not expose an MCP server to the public internet without authentication: OAuth as the MCP authorization spec defines it, or mTLS between servers.",
+    "Protect every remotely reachable MCP server with HTTPS, caller authentication and tool-level authorization (OAuth, as the MCP authorization spec defines it). Add mTLS where you need mutual certificate identity; it does not replace authorization.",
     "Accept only access tokens issued for this MCP server, and never pass them through to upstream APIs.",
     "Scope every tool to the minimum necessary permissions.",
     "Validate and sanitize all inputs before they reach tool execution.",
